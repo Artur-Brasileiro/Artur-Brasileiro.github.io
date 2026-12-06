@@ -244,14 +244,15 @@ export const guia = {
   downloads: {
     principal: {
       label: tr("Pacote completo", "Full package"),
-      detail: tr(".zip · 2,4 MB · guia, ligações, firmware, G-codes, scripts, STL e STEP", ".zip · 2.4 MB · guide, wiring, firmware, G-codes, scripts, STL and STEP"),
+      detail: tr(".zip · 3,4 MB · guia, ligações, firmware, G-codes, scripts, STL e STEP da v1 e da v2", ".zip · 3.4 MB · guide, wiring, firmware, G-codes, scripts, v1 and v2 STL and STEP"),
       href: `${A}/cnc-plotter-arquivos.zip`,
     } satisfies Download,
     outros: [
       { label: "configuracao_grbl.txt", detail: tr("todos os parâmetros $", "every $ setting"), href: `${A}/firmware/configuracao_grbl.txt` },
       { label: "svg_para_gcode.py", detail: tr("qualquer SVG vira G-code", "turns any SVG into G-code"), href: `${A}/software/svg_para_gcode.py` },
       { label: "Base_CNC_Shield.stl", detail: tr("base do Arduino", "Arduino base"), href: `${A}/modelos-3d/Base_CNC_Shield.stl` },
-      { label: "pecas-impressas-stl.zip", detail: tr("todas as peças · STL + STEP · 1 MB", "all the parts · STL + STEP · 1 MB"), href: `${A}/pecas-impressas-stl.zip` },
+      { label: "pecas-impressas-stl.zip", detail: tr("todas as peças da v1 · STL + STEP · 1 MB", "all the v1 parts · STL + STEP · 1 MB"), href: `${A}/pecas-impressas-stl.zip` },
+      { label: "pecas-v2-stl.zip", detail: tr("as peças novas da v2 · STL + STEP · 1 MB", "the new v2 parts · STL + STEP · 1 MB"), href: `${A}/pecas-v2-stl.zip` },
     ] satisfies Download[],
   },
 
@@ -349,6 +350,11 @@ export const guia = {
     resumo: tr(
       "A estrutura sai em **PLA** e as duas peças que mais sofrem, o carro e o Pen Holder, em **PETG**. O modelo completo foi feito no FreeCAD; o carro v3 e a base do shield, em CadQuery (código, para mudar uma medida e gerar de novo).",
       "The frame is printed in **PLA**, and the two parts that take the most stress, the carriage and the Pen Holder, in **PETG**. The full model was made in FreeCAD; the v3 carriage and the shield base in CadQuery (code, so you can change a dimension and regenerate).",
+    ),
+    /** aviso no topo do capítulo: a tabela é da v1 */
+    v2: tr(
+      "Esta tabela é a da v1, a montagem descrita neste guia. A v2 troca a Base Principal, o Apoio Secundário, as quatro abraçadeiras e o Pen Holder, e acrescenta a trava do Apoio Secundário, os esticadores do X e o espaçador da polia do Y. As outras peças continuam as mesmas.",
+      "This table is the v1 one, the build described in this guide. V2 swaps the Main Base, the Secondary Support, the four clamps and the Pen Holder, and adds the Secondary Support lock plate, the X belt tensioners and the Y pulley spacer. The other parts stay the same.",
     ),
     /** peça, qtd, material, função, STL, STEP (vazio quando não há) */
     pecas: [

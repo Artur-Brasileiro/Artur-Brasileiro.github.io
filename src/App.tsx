@@ -22,6 +22,7 @@ const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
 const MacropadPage = lazy(() => import("./pages/projetos-destaque/MacropadPage"));
 const CncPage = lazy(() => import("./pages/projetos-destaque/CncPage"));
 const PenduloPage = lazy(() => import("./pages/projetos-destaque/PenduloPage"));
+const PlotterStudioPage = lazy(() => import("./pages/projetos-destaque/PlotterStudioPage"));
 
 const PageLoader = () => <div className="min-h-screen bg-background w-full" />;
 
@@ -36,6 +37,7 @@ const pages: { path: string; Page: React.ComponentType }[] = [
   { path: "projeto/polpad", Page: MacropadPage },
   { path: "projeto/cnc-plotter", Page: CncPage },
   { path: "projeto/pendulo-invertido", Page: PenduloPage },
+  { path: "projeto/plotter-studio", Page: PlotterStudioPage },
   { path: "*", Page: NotFound },
 ];
 

@@ -11,7 +11,8 @@ import { useRef } from "react";
 import { ArrowRight, Box, Download, ExternalLink, FileCode2, Maximize2, Power, PowerOff, ShieldCheck, Terminal } from "lucide-react";
 import { Bullets, Callout, Chapter, Code, Figures, FileLink, H4, P, Steps, Table, Toc } from "@/components/guide/kit";
 import { fmt } from "@/components/guide/fmt";
-import { useTocHidden } from "@/components/guide/nav";
+import { scrollToEl, useTocHidden } from "@/components/guide/nav";
+import { getLenis } from "@/components/motion/SmoothScroll";
 import { Photo, PhotoFrame, PhotoRow, PhotoViewer } from "@/components/guide/Photo";
 import { FULL, openPhoto } from "@/components/guide/photos";
 import CncFiacao from "./CncFiacao";
@@ -306,6 +307,22 @@ export default function CncGuide() {
               {/* 03 · impressão */}
               <Chapter {...c[2]}>
                 <P>{impressao.resumo}</P>
+                <div className="flex flex-col gap-3 rounded-lg border border-primary/25 bg-primary/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                  <p className="text-[14.5px] leading-relaxed text-muted-foreground">{impressao.v2}</p>
+                  <a
+                    href="#v2"
+                    onClick={(e) => {
+                      const el = document.getElementById("v2");
+                      if (!el || !getLenis()) return;
+                      e.preventDefault();
+                      scrollToEl(el);
+                    }}
+                    className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-md border border-border bg-background px-4 font-mono text-[12.5px] text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:self-center"
+                  >
+                    {t("Peças da v2", "V2 parts")}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
+                </div>
                 <Photo info={fotos.pecasImpressas} dir={FOTOS} sizes={FULL} />
                 <Table
                   head={[t("Peça", "Part"), t("Qtd.", "Qty"), "Material", t("Função", "Role"), t("Arquivos", "Files")]}

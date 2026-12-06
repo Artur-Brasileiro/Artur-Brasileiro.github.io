@@ -148,6 +148,16 @@ export const projectData: {
         title: tr("Desenvolvimento Web", "Web Development"),
         projects: [
           {
+            id: 18,
+            name: "Plotter Studio",
+            description: tr(
+              "Software de G-code feito para a minha CNC Plotter: vetoriza imagens, confere o arquivo contra as regras da máquina e envia direto para o GRBL pelo navegador.",
+              "G-code software made for my CNC Plotter: it vectorizes images, checks the file against the machine's rules and sends it straight to GRBL from the browser.",
+            ),
+            internalLink: "/projeto/plotter-studio",
+            githubLink: "https://github.com/Artur-Brasileiro/plotter-studio",
+          },
+          {
             id: 15,
             name: "ViewCongresso",
             description: tr(

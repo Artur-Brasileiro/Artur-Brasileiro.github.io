@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import DeferredGuide from "@/components/guide/Deferred";
 import { scrollToEl, whenGuideHas } from "@/components/guide/nav";
 import CncSimulator from "@/components/cnc/CncSimulator";
+import CncV2 from "@/components/cnc/CncV2";
 import { preloadCnc } from "@/components/cnc/preload";
 import { cnc as cncData } from "@/data/cnc";
 import { Link, useLocalized, useT } from "@/i18n/react";
@@ -110,6 +111,13 @@ const CncPage = () => {
                   {t("Ver a máquina desenhar ↓", "Watch the machine draw ↓")}
                 </a>
                 <a
+                  href="#v2"
+                  onClick={(e) => jump(e, "v2")}
+                  className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-5 font-mono text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  {t("O que mudou na v2 ↓", "What changed in v2 ↓")}
+                </a>
+                <a
                   href="#monte-a-sua"
                   onClick={(e) => jump(e, "monte-a-sua")}
                   className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-5 font-mono text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
@@ -123,6 +131,12 @@ const CncPage = () => {
                 >
                   {t("Desenhos ↓", "Drawings ↓")}
                 </a>
+                <Link
+                  to="/projeto/plotter-studio"
+                  className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-5 font-mono text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  Plotter Studio →
+                </Link>
               </div>
             </div>
 
@@ -139,7 +153,7 @@ const CncPage = () => {
           <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
             <h2 className="font-display text-display-lg font-medium">{t("A máquina, desenhando", "The machine, drawing")}</h2>
             <p className="max-w-[52ch] leading-relaxed text-muted-foreground">
-              {t("Este é o modelo de verdade, peça por peça. Ela desenha sozinha; na aba ", "This is the real model, part by part. It draws on its own; in the ")}
+              {t("Este é o modelo de verdade da v1, peça por peça. Ela desenha sozinha; na aba ", "This is the real v1 model, part by part. It draws on its own; in the ")}
               <b className="font-medium text-foreground">{t("Escrever", "Write")}</b>
               {t(", digite uma frase e ela escreve no papel.", " tab, type a phrase and it writes it on the paper.")}
             </p>
@@ -156,6 +170,8 @@ const CncPage = () => {
           <Specs />
         </div>
       </section>
+
+      <CncV2 />
 
       {/* Como funciona */}
       <section className="border-b border-border bg-surface">

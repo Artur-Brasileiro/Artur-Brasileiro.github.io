@@ -10,7 +10,7 @@ export const cnc = {
   title: "CNC Plotter",
   category: tr("Hardware & mecânica", "Hardware & mechanics"),
   status: tr("Funcionando", "Working"),
-  statusNote: tr("Carro v3 · homing e origem fixa", "Carriage v3 · homing and fixed origin"),
+  statusNote: tr("v2 · peças novas e software próprio", "v2 · new parts and its own software"),
   summary: tr(
     "Uma plotter de mesa grande, feita em casa: barras de aço de 1 metro, correias GT2 e dois NEMA 17 levam uma caneta por uma área de 810 × 390 mm, com Arduino e GRBL. A máquina inteira está modelada no FreeCAD, e é esse modelo que desenha aqui embaixo. Logo depois vem o guia para montar a sua.",
     "A large homemade tabletop plotter: 1-meter steel rods, GT2 belts and two NEMA 17 motors move a pen across an 810 × 390 mm area, with an Arduino running GRBL. The whole machine is modeled in FreeCAD, and that model is what's drawing below. Right after it comes the guide to build your own.",
@@ -23,6 +23,7 @@ export const cnc = {
     { label: tr("Transmissão", "Drive"), value: tr("Correia GT2 6 mm · polias 20T", "GT2 6 mm belt · 20T pulleys") },
     { label: tr("Caneta", "Pen"), value: tr("Servo MG90S · Pen Holder em LM6UU", "MG90S servo · Pen Holder on LM6UU") },
     { label: tr("Controle", "Control"), value: "Arduino Uno + CNC Shield · GRBL 1.1h" },
+    { label: "Software", value: tr("Plotter Studio (próprio)", "Plotter Studio (my own)") },
     { label: tr("Resolução", "Resolution"), value: tr("80 passos/mm (1/16 de micropasso)", "80 steps/mm (1/16 microstepping)") },
   ],
   /** como cada eixo se move */

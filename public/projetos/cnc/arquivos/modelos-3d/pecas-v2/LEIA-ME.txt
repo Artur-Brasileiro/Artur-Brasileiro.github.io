@@ -1,0 +1,27 @@
+CNC Plotter do Artur - pecas novas da v2 (novembro de 2026)
+============================================================
+Unidade: milimetros. Cada arquivo esta com a peca apoiada na origem (0, 0, 0);
+gire no fatiador para a orientacao de impressao que preferir.
+
+Estas pecas substituem as da v1. As outras pecas da v1 continuam iguais
+(suportes alto e baixo - base, Apoio Base, Carro Principal v3, presilha GT2 e
+base do CNC Shield): elas estao no pecas-impressas-stl.zip.
+
+Peca nova                                Qtd  Substitui (v1)              Arquivos
+---------------------------------------  ---  --------------------------  ---------------------------------------------
+Base Principal v2                         1   Base Principal              Base_Principal_v2.stl / .step
+Apoio Secundario v2 (LM12UU 21 x 30)      1   Apoio Secundario            Apoio_Secundario_v2_LM12UU_21x30.stl / .step
+Trava do Apoio Secundario                 1   (nova)                      Trava_Apoio_Secundario_LM12UU.stl / .step
+Suporte alto - abracadeira v2             2   Suporte alto - abracadeira  Suporte_Alto_Abracadeira_v2.stl / .step
+Suporte baixo - abracadeira v2 (A)        1   Suporte baixo - abracadeira Suporte_Baixo_Abracadeira_v2_A.stl / .step
+Suporte baixo - abracadeira v2 (B)        1   Suporte baixo - abracadeira Suporte_Baixo_Abracadeira_v2_B_espelhada.stl / .step
+Esticador do X v3 (A)                     1   (novo)                      Esticador_X_v3_A.stl / .step
+Esticador do X v3 (B)                     1   (novo)                      Esticador_X_v3_B_espelhado.stl / .step
+Espacador da polia louca do Y             1   (novo)                      Espacador_Polia_Louca_Y.stl / .step
+Pen Holder v4                             1   Pen Holder v3               Pen_Holder_v4.stl
+
+Dicas
+- As pecas B sao o espelho das A: uma para cada lado da maquina.
+- Pen Holder v4: imprima leve, com 25% de preenchimento. Quem levanta a caneta
+  e o servo, e quanto mais leve o Pen Holder, menos ele trabalha.
+- A Trava fecha o Apoio Secundario por cima, segurando o LM12UU no lugar.

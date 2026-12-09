@@ -12,9 +12,97 @@ export const cnc = {
   status: tr("Funcionando", "Working"),
   statusNote: tr("v2 · peças novas e software próprio", "v2 · new parts and its own software"),
   summary: tr(
-    "Uma plotter de mesa grande, feita em casa: barras de aço de 1 metro, correias GT2 e dois NEMA 17 levam uma caneta por uma área de 810 × 390 mm, com Arduino e GRBL. A máquina inteira está modelada no FreeCAD, e é esse modelo que desenha aqui embaixo. Logo depois vem o guia para montar a sua.",
-    "A large homemade tabletop plotter: 1-meter steel rods, GT2 belts and two NEMA 17 motors move a pen across an 810 × 390 mm area, with an Arduino running GRBL. The whole machine is modeled in FreeCAD, and that model is what's drawing below. Right after it comes the guide to build your own.",
+    "Uma plotter de mesa de 1 metro, feita em casa: dois motores levam uma caneta por uma área de 810 × 390 mm. A página está dividida em seções; abra só o que te interessa, da máquina desenhando ao guia para montar a sua.",
+    "A 1-meter tabletop plotter, built at home: two motors move a pen across an 810 × 390 mm area. The page is split into sections; open only what interests you, from the machine drawing to the guide to build your own.",
   ),
+  /** a seção 01: o que é, em poucas linhas */
+  overview: tr(
+    "É uma ponte que anda sobre duas barras de aço de 1 metro, com um carro que leva a caneta. Os dois motores viajam junto com a ponte, um Arduino com GRBL comanda tudo e, desde a v2, quem manda os desenhos é o Plotter Studio, um software que eu escrevi para ela. A máquina inteira está modelada no FreeCAD; é esse modelo que roda no simulador.",
+    "It's a gantry that rides on two 1-meter steel rods, with a carriage that carries the pen. Both motors travel with the gantry, an Arduino running GRBL drives everything and, since v2, the drawings are sent by Plotter Studio, software I wrote for it. The whole machine is modeled in FreeCAD; that model is what runs in the simulator.",
+  ),
+  /** o pacote do guia (o mesmo de cncGuia.ts, aqui para o topo do bloco "Monte a sua" não puxar o guia inteiro) */
+  pacote: {
+    href: "/projetos/cnc/arquivos/cnc-plotter-arquivos.zip",
+    label: tr("Pacote completo · .zip · 3,4 MB", "Full package · .zip · 3.4 MB"),
+  },
+  /** vídeos (public/projetos/cnc/midia/); o primeiro abre a página. O da máscara sai sem áudio (conversa de fundo); os outros, com o som da máquina */
+  clips: [
+    {
+      base: "/projetos/cnc/midia/mascara",
+      webm: true,
+      // sem som de propósito: o Artur fala ao fundo
+      audio: false,
+      ratio: "9/16",
+      duration: "0:46",
+      title: tr("Retrato com a máscara", "Portrait with the mask"),
+      caption: tr(
+        "Duas canetas, preta e verde, numa folha grande. Arte original de @artmagicai.",
+        "Two pens, black and green, on a large sheet. Original art by @artmagicai.",
+      ),
+    },
+    {
+      base: "/projetos/cnc/midia/f16-azul",
+      webm: true,
+      audio: true,
+      ratio: "9/16",
+      duration: "0:20",
+      title: tr("F-16 em papel azul", "F-16 on blue paper"),
+      caption: tr("A planta do caça, com caneta branca sobre papel azul.", "The fighter's blueprint, in white pen on blue paper."),
+    },
+    {
+      base: "/projetos/cnc/midia/motor",
+      webm: true,
+      audio: true,
+      ratio: "9/16",
+      duration: "0:10",
+      title: tr("Do computador ao papel", "From computer to paper"),
+      caption: tr(
+        "O desenho de um motor no LaserGRBL, a eletrônica na borda da mesa e a máquina traçando.",
+        "An engine drawing in LaserGRBL, the electronics at the table edge and the machine tracing it.",
+      ),
+    },
+    {
+      base: "/projetos/cnc/midia/logo-na-mesa",
+      webm: true,
+      audio: true,
+      ratio: "9/16",
+      duration: "1:47",
+      title: tr("O logo, na própria mesa", "The logo, on the table itself"),
+      caption: tr(
+        "Engrenagem, caneta e o nome, desenhados direto no tampo de pinus, em velocidade real.",
+        "Gear, pen and name, drawn straight onto the pine top, in real time.",
+      ),
+    },
+  ],
+  /** foto em AVIF e WebP, 800/1200/1600 px */
+  hachura: {
+    base: "/projetos/cnc/midia/gta",
+    title: tr("Letreiro hachurado", "Hatched lettering"),
+    alt: tr(
+      "O logo do Grand Theft Auto desenhado em papel creme: letras e moldura preenchidas só com traços paralelos de caneta preta.",
+      "The Grand Theft Auto logo drawn on cream paper: letters and frame filled only with parallel black pen strokes.",
+    ),
+    caption: tr(
+      "O logo do GTA, com cada letra preenchida só por traços paralelos. Atrás, outros desenhos da máquina.",
+      "The GTA logo, each letter filled only with parallel strokes. Behind it, other drawings by the machine.",
+    ),
+  },
+  /** o que cada seção da página tem dentro: título, uma linha e o resumo à direita */
+  secoes: {
+    visao: { title: tr("Visão geral", "Overview"), desc: tr("O que é a máquina, do que ela é feita e os números principais.", "What the machine is, what it's made of and the key numbers."), meta: tr("ficha técnica", "spec sheet") },
+    desenhos: { title: tr("Desenhos e vídeos", "Drawings and videos"), desc: tr("A máquina trabalhando e o que ela já pôs no papel, com o G-code de cada desenho.", "The machine at work and what it has put on paper, with the G-code for each drawing."), meta: tr("3 vídeos · 6 imagens", "3 videos · 6 images") },
+    simulador: { title: tr("Simulador 3D", "3D simulator"), desc: tr("O modelo 3D da máquina desenhando sozinho. Digite uma frase e ela escreve.", "The machine's 3D model drawing on its own. Type a phrase and it writes it."), meta: tr("interativo · carrega ao abrir", "interactive · loads on open") },
+    mecanica: { title: tr("Como ela se move", "How it moves"), desc: tr("Os três eixos: correia em ômega, correia em laço e a caneta que desce pelo peso.", "The three axes: omega belt, looped belt and a pen that drops by its own weight."), meta: tr("mecânica", "mechanics") },
+    v2: { title: tr("Versão 2", "Version 2"), desc: tr("As peças que eu redesenhei depois da v1, uma a uma em 3D, com os arquivos.", "The parts I redesigned after v1, one by one in 3D, with the files."), meta: tr("3D · STL e STEP", "3D · STL and STEP") },
+    studio: { title: "Plotter Studio", desc: tr("O programa que eu escrevi para ela: transforma imagem em traço, confere o G-code e envia pelo USB.", "The program I wrote for it: turns images into strokes, checks the G-code and sends it over USB."), meta: tr("software próprio", "my own software") },
+    diario: { title: tr("Diário e lições", "Log and lessons"), desc: tr("As datas em que ela ficou pronta e o que deu errado nas versões anteriores.", "The dates it came together and what went wrong in earlier versions."), meta: tr("linha do tempo", "timeline") },
+    material: { title: tr("Materiais e peças impressas", "Materials and printed parts"), desc: tr("A lista de compras com quantidades e as peças para imprimir em 3D.", "The shopping list with quantities and the parts to 3D print."), meta: tr("lista · STL · STEP", "list · STL · STEP") },
+    montagem: { title: tr("Montagem mecânica", "Mechanical assembly"), desc: tr("Planta da mesa, barras, ponte, motores, correias, carro e caneta, passo a passo com fotos.", "Table plan, rods, gantry, motors, belts, carriage and pen, step by step with photos."), meta: tr("passo a passo · fotos", "step by step · photos") },
+    eletrica: { title: tr("Esquema elétrico", "Wiring diagram"), desc: tr("Arduino, CNC Shield, drivers, fins de curso e servo: o que liga em quê.", "Arduino, CNC Shield, drivers, limit switches and servo: what connects to what."), meta: tr("esquema · pinos", "diagram · pins") },
+    firmware: { title: tr("Firmware e calibração", "Firmware and calibration"), desc: tr("Gravar o GRBL, os parâmetros $ e acertar sentido, escala, origem e caneta.", "Flashing GRBL, the $ settings and getting direction, scale, origin and pen right."), meta: tr("código · testes", "code · tests") },
+    uso: { title: tr("Do desenho ao papel", "From drawing to paper"), desc: tr("A rotina de uso, como deixar o traço bom e como uma imagem vira G-code.", "The daily routine, how to get a clean line and how an image becomes G-code."), meta: tr("rotina · G-code", "routine · G-code") },
+    problemas: { title: tr("Solução de problemas e arquivos", "Troubleshooting and files"), desc: tr("Sintomas comuns, a causa provável e o que resolveu; e tudo para baixar.", "Common symptoms, the likely cause and what fixed it; and everything to download."), meta: tr("tabela · downloads", "table · downloads") },
+  },
   specs: [
     { label: tr("Área útil", "Work area"), value: "810 × 390 mm" },
     { label: tr("Eixo X", "X axis"), value: tr("2 × barra Ø12 × 1000 mm · 3 × LM12UU", "2 × Ø12 × 1000 mm rod · 3 × LM12UU") },

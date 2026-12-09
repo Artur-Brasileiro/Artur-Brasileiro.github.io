@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight, Box, Download, Loader2, Move3d } from "lucide-react";
+import { Box, Download, Loader2, Move3d } from "lucide-react";
 import { cncV2 as data } from "@/data/cncV2";
-import { Link, useLocalized, useT } from "@/i18n/react";
+import { useLocalized, useT } from "@/i18n/react";
 import { cn } from "@/lib/utils";
 import { constrainedNetwork } from "./preload";
 import type { PartsScene } from "./PartsScene";
@@ -25,8 +25,9 @@ function Viewer({ part, label, size }: { part: string; label: string; size: stri
     let alive = true;
     let s: PartsScene | null = null;
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (entries) => {
+        // qualquer entrada do lote que tenha aparecido já conta
+        if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
         setStatus("loading");
         import("./PartsScene")
@@ -102,8 +103,10 @@ function Viewer({ part, label, size }: { part: string; label: string; size: stri
 }
 
 /**
- * Seção "V2" da página da CNC: as peças novas em 3D, o que cada uma muda, os
- * arquivos e o software novo.
+ * Conteúdo da seção "Versão 2" da página da CNC: as peças novas em 3D, o que
+ * cada uma muda, os arquivos e o software novo. O título e a abertura ficam
+ * na própria seção (Fold); o Plotter Studio tem seção própria e as datas da v2
+ * vão para o diário.
  */
 export default function CncV2() {
   const v2 = useLocalized(data);
@@ -112,15 +115,11 @@ export default function CncV2() {
   const part = v2.parts.find((p) => p.id === sel) ?? v2.parts[0];
 
   return (
-    <section id="v2" className="scroll-mt-16 border-b border-border bg-background">
-      <div className="rail py-16 md:py-20">
-        <p className="eyebrow">{t("Versão 2", "Version 2")}</p>
-        <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-          <h2 className="font-display text-display-lg font-medium">CNC Plotter V2</h2>
-          <p className="max-w-[56ch] leading-relaxed text-muted-foreground">{v2.lead}</p>
-        </div>
+    <div>
+      <div>
+        <p className="max-w-[64ch] text-[15px] leading-relaxed text-muted-foreground">{v2.lead}</p>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
           <div className="min-w-0">
             <Viewer part={part.id} label={part.name} size={part.size} />
             <div role="group" aria-label={t("Peças novas", "New parts")} className="mt-4 flex flex-wrap gap-2">
@@ -181,7 +180,7 @@ export default function CncV2() {
                 ))}
               </ul>
               <p className="mt-4 text-[13.5px] leading-relaxed text-muted-foreground">
-                {t("Os arquivos delas estão no guia, logo abaixo, no capítulo de impressão.", "Their files are in the guide below, in the printing chapter.")}
+                {t("Os arquivos delas estão na seção 08, Materiais e peças impressas.", "Their files are in section 08, Materials and printed parts.")}
               </p>
             </div>
 
@@ -198,37 +197,7 @@ export default function CncV2() {
             </a>
           </div>
         </div>
-
-        {/* entre a v1 e a v2: o software novo e as datas */}
-        <div className="mt-14 grid gap-8 border-t border-border pt-10 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
-          <div>
-            <p className="font-mono text-[12px] text-gold">{t("software próprio", "its own software")}</p>
-            <h3 className="font-display mt-2 text-2xl font-medium text-foreground">Plotter Studio</h3>
-            <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground">
-              {t(
-                "A v2 aposentou o LaserGRBL. O Plotter Studio, que eu escrevi para esta máquina, transforma imagem em traço, confere o G-code contra as regras dela e envia direto para o Arduino pelo navegador.",
-                "V2 retired LaserGRBL. Plotter Studio, which I wrote for this machine, turns images into strokes, checks the G-code against the machine's rules and sends it straight to the Arduino from the browser.",
-              )}
-            </p>
-            <Link
-              to="/projeto/plotter-studio"
-              className="mt-5 inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-5 font-mono text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
-            >
-              {t("Ver o Plotter Studio", "See Plotter Studio")}
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </div>
-          <ol className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {v2.marcos.map((m, i) => (
-              <li key={m.data} className="relative border-t border-foreground pt-4">
-                <span className={cn("absolute -top-[5px] left-0 h-[9px] w-[9px] rounded-full border-2 border-foreground", i === v2.marcos.length - 1 ? "bg-primary" : "bg-background")} aria-hidden />
-                <span className="font-mono text-[12px] text-gold">{m.data}</span>
-                <p className="mt-2 text-[14.5px] leading-snug text-foreground">{m.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
       </div>
-    </section>
+    </div>
   );
 }

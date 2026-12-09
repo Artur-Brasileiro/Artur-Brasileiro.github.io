@@ -202,7 +202,9 @@ const PenduloRunView = forwardRef<HTMLElement, Props>(function PenduloRunView({ 
     if (!t) return;
     let autoPaused = false;
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        // várias mudanças no mesmo lote: vale a última (veja CncDrawView)
+        const e = entries[entries.length - 1];
         scene.current?.setActive(e.isIntersecting);
         const p = playRef.current;
         if (!e.isIntersecting && p.playing) {

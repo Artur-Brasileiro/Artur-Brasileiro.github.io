@@ -67,8 +67,9 @@ export class PartsScene {
     });
     c.addEventListener("change", () => this.wake());
 
-    this.io = new IntersectionObserver(([e]) => {
-      this.visible = e.isIntersecting;
+    this.io = new IntersectionObserver((entries) => {
+      // várias mudanças no mesmo lote: vale a última
+      this.visible = entries[entries.length - 1].isIntersecting;
       if (this.visible) this.wake();
     });
     this.io.observe(canvas);

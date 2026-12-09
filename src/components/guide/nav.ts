@@ -70,7 +70,7 @@ export function useTocHidden(wide: RefObject<HTMLElement | null>) {
     const make = (tocH: number) => {
       io?.disconnect();
       const bottom = 96 + tocH + 24;
-      io = new IntersectionObserver(([e]) => setHidden(e.isIntersecting), {
+      io = new IntersectionObserver((entries) => setHidden(entries[entries.length - 1].isIntersecting), {
         rootMargin: `-80px 0px -${Math.max(0, window.innerHeight - bottom)}px 0px`,
       });
       io.observe(el);

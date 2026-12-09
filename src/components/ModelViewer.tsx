@@ -109,7 +109,7 @@ export default function ModelViewer({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const obs = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+    const obs = new IntersectionObserver((entries) => setVisible(entries[entries.length - 1].isIntersecting), {
       threshold: 0.1,
     });
     obs.observe(el);

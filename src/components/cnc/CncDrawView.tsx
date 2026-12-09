@@ -226,7 +226,12 @@ const CncDrawView = forwardRef<HTMLElement, Props>(function CncDrawView({ trackV
     if (!t) return;
     let autoPaused = false;
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        // o navegador pode entregar várias mudanças de uma vez (ao trocar de
+        // folha com a página rolada: "fora" e logo "dentro"); vale a última.
+        // Ler a primeira desligava a cena com a folha na tela: modelo congelado
+        // no quadro do meio da rolagem e o vídeo pausado em 0:00
+        const e = entries[entries.length - 1];
         scene.current?.setActive(e.isIntersecting);
         const p = playRef.current;
         if (!e.isIntersecting && p.playing) {

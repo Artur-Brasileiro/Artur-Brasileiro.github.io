@@ -136,7 +136,7 @@ const ExplodedView = forwardRef<HTMLElement, Props>(function ExplodedView(
   useEffect(() => {
     const t = track.current;
     if (!t) return;
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "200px 0px" });
+    const io = new IntersectionObserver((entries) => setOnScreen(entries[entries.length - 1].isIntersecting), { rootMargin: "200px 0px" });
     io.observe(t);
     return () => io.disconnect();
   }, []);

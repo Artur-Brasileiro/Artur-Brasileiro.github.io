@@ -28,7 +28,7 @@ export default function DeferredGuide({ id, children }: { id: string; children: 
     };
     const now = () => setShow(true);
     window.addEventListener(SHOW, now);
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && go(), { rootMargin: "1500px 0px" });
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && go(), { rootMargin: "1500px 0px" });
     if (spot.current) io.observe(spot.current);
     const idle = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 6000 }) : window.setTimeout(go, 3000);
     return () => {

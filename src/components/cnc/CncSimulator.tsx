@@ -253,7 +253,9 @@ export default function CncSimulator() {
     const el = viewport.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([e]) => {
+      (entries) => {
+        // várias mudanças no mesmo lote: vale a última
+        const e = entries[entries.length - 1];
         visible.current = e.isIntersecting;
         scene.current?.setActive(e.isIntersecting);
         if (e.isIntersecting && autoplay.current && phase === "ready" && !reduceMotion()) {

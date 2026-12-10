@@ -118,7 +118,8 @@ export const homeProjects: HomeProjectData[] = [
   casePage("HW-01", "HW", 16, "projetos/cnc/card.webp"),
   casePage("HW-02", "HW", 17, "projetos/pendulo/card.webp"),
   casePage("HW-03", "HW", 14, "polpad-capa.webp"),
-  { ...casePage("SW-01", "SW", 18, "projetos/plotter-studio/desenho-800.webp"), stack: ["TypeScript", "Vite", "G-code", "GRBL"] },
+  // a logo é o próprio G-code (logo_mesa_v2) desenhado em SVG, com o traço da caneta
+  { ...casePage("SW-01", "SW", 18, "projetos/plotter-studio/logo.svg"), logo: true, stack: ["TypeScript", "Vite", "G-code", "GRBL"] },
   software("SW-02", "viewcongresso"),
   software("SW-03", "atlas-fluency"),
   // e o hardware menor, que abre pelo vídeo

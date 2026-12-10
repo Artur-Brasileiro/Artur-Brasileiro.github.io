@@ -65,6 +65,14 @@ export const macropad = {
     "Um macropad de 18 teclas com display OLED, feito do zero — placa, case, firmware e app — e aberto para quem quiser montar o seu, adaptar e contribuir.",
     "An 18-key macropad with an OLED display, built from scratch — PCB, case, firmware and app — and open to anyone who wants to build their own, adapt it and contribute.",
   ),
+  /** título, linha "o que tem dentro" e meta de cada seção que abre e fecha */
+  secoes: {
+    visao: { title: tr("Visão geral", "Overview"), desc: tr("A ideia do projeto, do TCC ao código aberto, e a ficha técnica.", "The idea behind the project, from capstone to open source, and the spec sheet."), meta: tr("ficha técnica", "spec sheet") },
+    placa: { title: tr("A placa", "The board"), desc: tr("Do desenho no EasyEDA à placa soldada: o modelo 3D, a chegada da JLCPCB e a montagem.", "From the EasyEDA layout to the soldered board: the 3D model, the JLCPCB delivery and the assembly."), meta: tr("3D · fotos", "3D · photos") },
+    case: { title: "Case", desc: tr("A case impressa em duas peças, com 7° de inclinação e nenhum parafuso à vista.", "The case, printed in two parts, with a 7° tilt and no visible screws."), meta: "3D" },
+    app: { title: tr("Firmware e app", "Firmware and app"), desc: tr("O que roda no ESP32-C3, o que fica no app e os instaladores para Windows e Linux.", "What runs on the ESP32-C3, what lives in the app and the installers for Windows and Linux."), meta: tr("downloads · GitHub", "downloads · GitHub") },
+    linha: { title: tr("Linha do tempo", "Timeline"), desc: tr("As seis fases, da PCB ao código aberto, e em que pé cada uma está.", "The six phases, from the PCB to open source, and where each one stands."), meta: tr("6 fases", "6 phases") },
+  },
   repository: POLPAD_URL,
   releases: `${POLPAD_URL}/releases`,
   installers: [

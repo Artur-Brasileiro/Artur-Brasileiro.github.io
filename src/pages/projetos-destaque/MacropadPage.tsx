@@ -1,355 +1,226 @@
-import { useEffect, useLayoutEffect, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  CircleDashed,
-  Code2,
-  Github,
-  Maximize2,
-  Rotate3d,
-} from "lucide-react";
-import ModelViewer from "@/components/ModelViewer";
-import ZoomableImage from "@/components/ZoomableImage";
+import { lazy, Suspense, useLayoutEffect, useState } from "react";
+import { ArrowLeft, ArrowUpRight, ChevronRight, Github, Maximize2, Rotate3d } from "lucide-react";
 import { useLenisLock } from "@/components/motion/useLenisLock";
-import { Reveal } from "@/components/motion/Reveal";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import SiteFooter from "@/components/SiteFooter";
 import PolpadDownloads from "@/components/PolpadDownloads";
+import { PhotoFrame, PhotoViewer, type PhotoInfo } from "@/components/guide/Photo";
+import { Fold, FoldControls, FoldGroup, FoldHeading } from "@/components/project/Fold";
 import { macropad as macropadData, type TimelineItem, type TimelineStatus } from "@/data/macropad";
 import { tr, type Tx } from "@/i18n/core";
 import { Link, useLocalized, useT } from "@/i18n/react";
 import { cn } from "@/lib/utils";
 
-const statusLabel: Record<TimelineStatus, Tx> = {
-  completed: tr("Concluído", "Completed"),
-  current: tr("Em progresso", "In progress"),
-  planned: tr("Planejado", "Planned"),
-};
-
-/**
- * Um único par semântico: azul marca o que já existe ou está em curso, slate
- * marca o que ainda não começou. Três cores diferentes viram decoração.
+/*
+ * Mesmo desenho da página da CNC: um topo curto e cinco seções que abrem e
+ * fecham (Fold). As seis fases do projeto se repartem por assunto (placa,
+ * case, firmware e app) e a linha do tempo junta todas no fim. Os modelos 3D
+ * só baixam quando a seção deles abre.
  */
-const markerClass: Record<TimelineStatus, string> = {
-  completed: "border-primary bg-primary text-primary-foreground",
-  current: "border-primary bg-background text-primary",
-  planned: "border-border bg-surface text-muted-foreground",
-};
+const ModelViewer = lazy(() => import("@/components/ModelViewer"));
 
-const badgeClass: Record<TimelineStatus, string> = {
-  completed: "border-primary/20 bg-primary/10 text-primary",
-  current: "border-primary/20 bg-primary/10 text-primary",
-  planned: "border-border bg-surface text-muted-foreground",
-};
+/** a seção 01 começa aberta; as outras esperam a pessoa */
+const INITIAL = ["visao-geral"];
 
-/** O que está aberto no lightbox: fotos de uma fase (navegáveis entre si) ou um modelo 3D. */
-type Maximized = { type: "image"; urls: string[]; index: number } | { type: "model"; url: string };
+const statusLabel: Record<TimelineStatus, Tx> = {
+  completed: tr("concluído", "completed"),
+  current: tr("em progresso", "in progress"),
+  planned: tr("planejado", "planned"),
+};
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
+
+/** foto do projeto no visualizador das outras páginas; as do Polpad têm um tamanho só */
+const foto = (src: string, title: string, ratio: string, caption = title): PhotoInfo => ({ n: "", title, caption, ratio, src, single: true });
+
+const P = ({ children, className }: { children: React.ReactNode; className?: string }) => (
+  <p className={cn("max-w-[64ch] text-[15.5px] leading-relaxed text-muted-foreground", className)}>{children}</p>
+);
 
 const MacropadPage = () => {
   const t = useT();
   const macropad = useLocalized(macropadData);
+  const s = macropad.secoes;
+  const [pcb, fabricacao, montagem, caseFase, firmware, aberto] = macropad.timeline;
 
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    // com âncora no endereço, quem rola é a seção dona dela
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, []);
 
-  const [maximizedMedia, setMaximizedMedia] = useState<Maximized | null>(null);
-
-  // Pausa o smooth-scroll enquanto o lightbox está aberto (senão a roda do mouse
-  // rola a página atrás; com isso, o wheel também passa a dar zoom no modelo 3D).
-  useLenisLock(!!maximizedMedia);
+  // o modelo 3D ampliado; a roda do mouse passa a dar zoom nele em vez de rolar a página
+  const [model, setModel] = useState<string | null>(null);
+  useLenisLock(!!model);
 
   return (
     <div className="min-h-screen bg-background pt-14">
-      {/* Cabeçalho */}
-      <div className="border-b border-border bg-surface">
-        <div className="rail py-12 md:py-16">
-          <nav aria-label={t("Trilha de navegação", "Breadcrumb")} className="flex items-center gap-2 text-sm">
-            <Link to="/" className="text-muted-foreground transition-colors hover:text-primary">
-              {t("Início", "Home")}
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-            <Link
-              to="/hardware"
-              className="text-muted-foreground transition-colors hover:text-primary"
-            >
-              Hardware
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-            <span className="font-medium text-foreground">{macropad.title}</span>
-          </nav>
+      <PhotoViewer />
+      <FoldGroup initial={INITIAL}>
+        {/* Topo */}
+        <header className="border-b border-border bg-surface">
+          <div className="rail py-10 md:py-14">
+            <nav aria-label={t("Trilha de navegação", "Breadcrumb")} className="flex items-center gap-2 text-sm">
+              <Link to="/" className="text-muted-foreground transition-colors hover:text-primary">
+                {t("Início", "Home")}
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <Link to="/hardware" className="text-muted-foreground transition-colors hover:text-primary">
+                Hardware
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <span className="font-medium text-foreground">{macropad.title}</span>
+            </nav>
 
-          {/* Resumo à esquerda, ficha de especificações à direita: sem a coluna
-              da direita, metade da largura ficava vazia. */}
-          <div className="mt-8 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                  {macropad.category}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                  <Code2 className="h-3 w-3" aria-hidden />
-                  {macropad.status}
-                </span>
-                {/* o ponto pulsando diz que o projeto está vivo sem precisar de texto longo */}
-                <span className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                  <span className="relative flex h-2 w-2" aria-hidden>
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/50 motion-reduce:animate-none" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+            <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+              <div>
+                <div className="flex items-center gap-4">
+                  {/* o polvo visto de cima, com os braços girando como um encoder: o ícone do app */}
+                  <img src={asset("macropadpage/polpad.svg")} alt="" width={64} height={64} className="h-12 w-12 shrink-0 md:h-16 md:w-16" />
+                  <div className="min-w-0">
+                    <h1 className="font-display text-display-xl font-medium leading-none">{macropad.title}</h1>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {t("antes", "formerly")} {macropad.formerly}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-5 max-w-[54ch] text-lg leading-relaxed text-muted-foreground">{macropad.summary}</p>
+                <div className="mt-6 flex flex-wrap gap-2 font-mono text-[12px]">
+                  <span className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1 text-foreground">
+                    <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
+                    {macropad.status}
                   </span>
-                  {macropad.statusNote}
-                </span>
-              </div>
+                  <span className="rounded-md border border-border bg-background px-2.5 py-1 text-muted-foreground">{macropad.statusNote}</span>
+                  <span className="rounded-md border border-border bg-background px-2.5 py-1 text-muted-foreground">{macropad.category}</span>
+                </div>
 
-              <div className="mt-5 flex items-center gap-4">
-                {/* o polvo visto de cima, com os braços girando como um encoder: o ícone do app */}
-                <img src={asset("macropadpage/polpad.svg")} alt="" width={64} height={64} className="h-12 w-12 shrink-0 md:h-16 md:w-16" />
-                <div className="min-w-0">
-                  <h1 className="font-display text-display-xl font-medium leading-none">{macropad.title}</h1>
-                  <p className="mt-2 text-sm text-muted-foreground">{t("antes", "formerly")} {macropad.formerly}</p>
+                <PolpadDownloads className="mt-8" />
+
+                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+                  <FoldControls />
+                  <a
+                    href={macropad.repository}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+                  >
+                    <Github className="h-4 w-4" aria-hidden />
+                    {t("Código, placa e case no GitHub", "Code, PCB and case on GitHub")}
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
                 </div>
               </div>
-
-              <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-                {macropad.summary}
-              </p>
-
-              <PolpadDownloads className="mt-8" />
-
-              <a
-                href={macropad.repository}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
-              >
-                <Github className="h-4 w-4" />
-                {t("Código, placa e case no GitHub", "Code, PCB and case on GitHub")}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-              </a>
+              <PhotoFrame
+                info={foto("macropadpage/polpad-pronto.webp", t("O Polpad pronto", "The finished Polpad"), "4/5", t("O Polpad pronto, na case impressa, com as teclas e o display.", "The finished Polpad, in its printed case, with the keys and the display."))}
+                dir=""
+                className="w-full max-w-[400px] justify-self-center lg:justify-self-end"
+              />
             </div>
+          </div>
+        </header>
 
-            <div className="rounded-lg border border-border bg-background p-6">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                {t("Especificações", "Specs")}
-              </h2>
-              <dl className="mt-5 divide-y divide-border">
-                {macropad.specs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    className="flex items-baseline justify-between gap-6 py-3 first:pt-0 last:pb-0"
-                  >
-                    <dt className="text-xs uppercase tracking-wider text-muted-foreground">
-                      {spec.label}
-                    </dt>
-                    <dd className="text-right text-sm font-medium text-foreground">
-                      {spec.value}
-                    </dd>
-                  </div>
+        <div className="rail pb-16 md:pb-24">
+          <FoldHeading title={t("O projeto", "The project")} text={t("da placa ao app", "from the board to the app")} />
+
+          <Fold id="visao-geral" n="01" {...s.visao}>
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-14">
+              <div className="space-y-5">
+                {macropad.rationale.map((paragraph, i) => (
+                  <P key={i}>{paragraph}</P>
                 ))}
-              </dl>
+              </div>
+              <div>
+                <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t("Ficha técnica", "Spec sheet")}</h4>
+                <dl className="mt-4 border-t border-border">
+                  {macropad.specs.map((spec) => (
+                    <div key={spec.label} className="flex items-baseline justify-between gap-6 border-b border-border py-3">
+                      <dt className="shrink-0 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground">{spec.label}</dt>
+                      <dd className="text-right text-[14.5px] font-medium text-foreground">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
+          </Fold>
 
-      {/* A ideia — título fixo à esquerda, texto à direita. */}
-      <div className="border-b border-border bg-background">
-        <div className="rail grid gap-10 py-16 md:py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div>
-            <p className="eyebrow">{t("Contexto", "Context")}</p>
-            <h2 className="font-display mt-5 text-display-lg font-medium lg:sticky lg:top-24">
-              {t("A ideia do projeto", "The idea behind the project")}
-            </h2>
-          </div>
+          <Fold id="placa" n="02" {...s.placa}>
+            <Stack>
+              <Fase item={pcb}>
+                <Model url={pcb.modelUrl!} label={pcb.title} onExpand={setModel} />
+              </Fase>
+              <Fase item={fabricacao}>
+                <div className="grid grid-cols-2 gap-4">
+                  {fabricacao.images!.map((img, i) => (
+                    <PhotoFrame key={img} info={foto(img, `${fabricacao.title} · ${i + 1}`, "3/4", fabricacao.description)} dir="" />
+                  ))}
+                </div>
+              </Fase>
+              <Fase item={montagem}>
+                <PhotoFrame info={foto(montagem.image!, montagem.title, "4/3", montagem.description)} dir="" />
+              </Fase>
+            </Stack>
+          </Fold>
 
-          <div className="space-y-5">
-            {macropad.rationale.map((paragraph, i) => (
-              <p key={i} className="text-lg leading-relaxed text-muted-foreground">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </div>
-      </div>
+          <Fold id="case" n="03" {...s.case}>
+            <Stack>
+              <Fase item={caseFase}>
+                <Model url={caseFase.modelUrl!} label={caseFase.title} onExpand={setModel} />
+              </Fase>
+            </Stack>
+          </Fold>
 
-      {/* Roadmap */}
-      <div className="rail py-16 md:py-20">
-        <p className="eyebrow">{t("Execução", "Execution")}</p>
-        <h2 className="font-display mt-5 text-display-lg font-medium">{t("Roadmap do projeto", "Project roadmap")}</h2>
+          <Fold id="app" n="04" {...s.app}>
+            <Stack>
+              <Fase item={firmware} />
+              <Fase item={aberto}>
+                <RepositoryCard repo={aberto.repository!} />
+              </Fase>
+            </Stack>
+          </Fold>
 
-        <ol className="mt-12">
-          {macropad.timeline.map((item, index) => {
-            const isLast = index === macropad.timeline.length - 1;
-            const hasMedia = Boolean(item.image || item.images || item.modelUrl || item.repository);
-
-            // a chave é a posição, não a data: "Fase 1" muda com o idioma, e trocar
-            // a chave remontaria a fase inteira, modelos 3D inclusive
-            return (
-              <li key={index} className="flex gap-5 md:gap-8">
-                {/* Trilho e marcador */}
-                <div className="flex w-9 shrink-0 flex-col items-center" aria-hidden>
+          <Fold id="linha-do-tempo" n="05" {...s.linha}>
+            <ol className="max-w-[760px] border-l border-foreground">
+              {macropad.timeline.map((item, i) => (
+                // a chave é a posição, não a data: "Fase 1" muda com o idioma
+                <li key={i} className="relative grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 py-2.5 pl-5">
                   <span
                     className={cn(
-                      "flex h-9 w-9 items-center justify-center rounded-full border-2",
-                      markerClass[item.status],
+                      "absolute -left-[5px] top-[17px] h-[9px] w-[9px] rounded-full border-2",
+                      item.status === "completed" ? "border-foreground bg-foreground" : item.status === "current" ? "border-primary bg-primary" : "border-foreground bg-background",
                     )}
-                  >
-                    {item.status === "completed" && <Check className="h-4 w-4" />}
-                    {/* Em progresso: ponto sólido, não um check — o check afirma
-                        conclusão e contradiz o rótulo da fase. */}
-                    {item.status === "current" && (
-                      <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-                    )}
-                    {item.status === "planned" && <CircleDashed className="h-4 w-4" />}
+                    aria-hidden
+                  />
+                  <span className="font-mono text-[12px] leading-[1.9] text-gold">{item.date}</span>
+                  <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="text-[15px] leading-snug text-foreground">{item.title}</span>
+                    <span className={cn("font-mono text-[11px]", item.status === "current" ? "text-primary" : "text-muted-foreground")}>{t(statusLabel[item.status])}</span>
                   </span>
-                  {!isLast && <span className="w-px flex-1 bg-border" />}
-                </div>
+                </li>
+              ))}
+            </ol>
+          </Fold>
+        </div>
+      </FoldGroup>
 
-                {/* Conteúdo */}
-                <div className={cn("min-w-0 flex-1", isLast ? "pb-0" : "pb-14")}>
-                  <Reveal>
-                    {/* Com mídia, texto e imagem dividem a linha; sem mídia, o
-                        texto ocupa a largura toda em vez de deixar um vazio. */}
-                    <div
-                      className={cn(
-                        "grid gap-8",
-                        hasMedia && "lg:grid-cols-2 lg:items-start lg:gap-12",
-                      )}
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center gap-3">
-                          <span className="tabular font-mono text-sm font-medium text-foreground">
-                            {item.date}
-                          </span>
-                          <span
-                            className={cn(
-                              "rounded-md border px-2 py-0.5 text-xs font-medium",
-                              badgeClass[item.status],
-                            )}
-                          >
-                            {t(statusLabel[item.status])}
-                          </span>
-                        </div>
-
-                        <h3 className="mt-3 text-xl font-semibold text-foreground">{item.title}</h3>
-                        <p className="mt-3 leading-relaxed text-muted-foreground">
-                          {item.description}
-                        </p>
-
-                        {item.modelUrl && (
-                          <p className="mt-4 flex items-start gap-2 text-sm font-medium text-primary">
-                            <Rotate3d className="mt-0.5 h-4 w-4 shrink-0" />
-                            {item.modelHint ?? t("Expanda para girar o modelo em 3D.", "Expand to rotate the model in 3D.")}
-                          </p>
-                        )}
-                      </div>
-
-                    {item.repository && <RepositoryCard repo={item.repository} />}
-
-                    {hasMedia && !item.repository && (
-                      <div
-                        className={cn(
-                          "grid gap-4",
-                          item.images ? "grid-cols-2" : "grid-cols-1",
-                        )}
-                      >
-                        {item.images
-                          ? item.images.map((img, i, all) => (
-                              <MediaFrame
-                                key={img}
-                                ratio="aspect-[3/4]"
-                                onExpand={() => setMaximizedMedia({ type: "image", urls: all, index: i })}
-                              >
-                                <img
-                                  src={asset(img)}
-                                  alt={item.title}
-                                  loading="lazy"
-                                  className="h-full w-full object-cover"
-                                />
-                              </MediaFrame>
-                            ))
-                          : (
-                              <MediaFrame
-                                ratio="aspect-video"
-                                onExpand={() =>
-                                  setMaximizedMedia(
-                                    item.modelUrl
-                                      ? { type: "model", url: item.modelUrl }
-                                      : { type: "image", urls: [item.image as string], index: 0 },
-                                  )
-                                }
-                              >
-                                {/* A miniatura não habilita zoom para não travar a rolagem. */}
-                                {item.modelUrl ? (
-                                  <ModelViewer url={item.modelUrl} enableZoom={false} />
-                                ) : (
-                                  <img
-                                    src={asset(item.image as string)}
-                                    alt={item.title}
-                                    loading="lazy"
-                                    className="h-full w-full object-cover"
-                                  />
-                                )}
-                              </MediaFrame>
-                            )}
-                      </div>
-                    )}
-                    </div>
-                  </Reveal>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-
-        <div className="mt-16 border-t border-border pt-8">
-          <Link
-            to="/"
-            state={{ targetId: "projetos" }}
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-          >
+      <div className="border-t border-border bg-background">
+        <div className="rail py-8">
+          <Link to="/" state={{ targetId: "projetos" }} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
             <ArrowLeft className="h-4 w-4" />
             {t("Voltar para projetos", "Back to projects")}
           </Link>
         </div>
       </div>
 
-      <Dialog
-        open={!!maximizedMedia}
-        onOpenChange={(open) => !open && setMaximizedMedia(null)}
-      >
-        {/* flex em coluna, não o grid padrão do DialogContent: no grid a foto
-            com h-full não tinha altura de referência, saía com o dobro da
-            altura do diálogo e aparecia cortada, como um zoom travado */}
+      <Dialog open={!!model} onOpenChange={(open) => !open && setModel(null)}>
         <DialogContent className="flex h-[90svh] w-[95vw] max-w-6xl flex-col gap-0 overflow-hidden border-border bg-background p-0">
           <DialogHeader className="sr-only">
-            <DialogTitle>{t("Mídia expandida", "Expanded media")}</DialogTitle>
-            <DialogDescription>
-              {t("Visualização em tela cheia da etapa do projeto.", "Full-screen view of this project phase.")}
-            </DialogDescription>
+            <DialogTitle>{t("Modelo 3D", "3D model")}</DialogTitle>
+            <DialogDescription>{t("Arraste para girar e use a roda do mouse para aproximar.", "Drag to rotate and use the mouse wheel to zoom.")}</DialogDescription>
           </DialogHeader>
-
-          {maximizedMedia?.type === "image" && (
-            <PhotoViewer
-              media={maximizedMedia}
-              onIndex={(index) => setMaximizedMedia({ ...maximizedMedia, index })}
-            />
-          )}
-
-          {maximizedMedia?.type === "model" && (
+          {model && (
             <div className="relative min-h-0 flex-1 bg-surface">
-              <ModelViewer url={maximizedMedia.url} enableZoom />
+              <Suspense fallback={null}>
+                <ModelViewer url={model} enableZoom />
+              </Suspense>
             </div>
           )}
         </DialogContent>
@@ -360,55 +231,53 @@ const MacropadPage = () => {
   );
 };
 
-/** Fotos de uma fase no lightbox: zoom e arrasto na foto, setas para passar entre elas. */
-const PhotoViewer = ({
-  media,
-  onIndex,
-}: {
-  media: Extract<Maximized, { type: "image" }>;
-  onIndex: (index: number) => void;
-}) => {
+const Stack = ({ children }: { children: React.ReactNode }) => <div className="min-w-0 max-w-[1100px] space-y-12">{children}</div>;
+
+/** uma fase do projeto: texto à esquerda e, se houver, a mídia à direita */
+function Fase({ item, children }: { item: TimelineItem; children?: React.ReactNode }) {
   const t = useT();
-  const { urls, index } = media;
-  const many = urls.length > 1;
-
-  // setas do teclado passam as fotos; Esc já fecha pelo próprio diálogo
-  useEffect(() => {
-    if (!many) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") onIndex((index + 1) % urls.length);
-      if (e.key === "ArrowLeft") onIndex((index - 1 + urls.length) % urls.length);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [many, index, urls.length, onIndex]);
-
-  const go = (step: number) => onIndex((index + step + urls.length) % urls.length);
-  const nav =
-    "absolute top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-soft-sm backdrop-blur-sm transition-colors hover:text-primary";
-
   return (
-    <div className="relative min-h-0 flex-1 bg-surface">
-      <ZoomableImage src={asset(urls[index])} alt={t(`Foto ${index + 1} de ${urls.length}`, `Photo ${index + 1} of ${urls.length}`)} />
-      {many && (
-        <>
-          <button type="button" className={cn(nav, "left-3")} onClick={() => go(-1)} aria-label={t("Foto anterior", "Previous photo")}>
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button type="button" className={cn(nav, "right-3")} onClick={() => go(1)} aria-label={t("Próxima foto", "Next photo")}>
-            <ChevronRight className="h-5 w-5" />
-          </button>
-          <span className="tabular absolute left-3 top-3 rounded-md border border-border bg-background/90 px-2 py-1 font-mono text-xs text-muted-foreground">
-            {index + 1}/{urls.length}
-          </span>
-        </>
-      )}
+    <article className="border-t border-border pt-10 first:border-t-0 first:pt-0">
+      <div className={cn("grid gap-8", children && "lg:grid-cols-2 lg:items-start lg:gap-12")}>
+        <div>
+          <p className="font-mono text-[12px] text-gold">
+            {item.date} · {t(statusLabel[item.status])}
+          </p>
+          <h4 className="font-display mt-1 text-xl font-medium text-foreground md:text-[22px]">{item.title}</h4>
+          <P className="mt-4">{item.description}</P>
+          {item.modelUrl && (
+            <p className="mt-4 flex items-start gap-2 text-sm font-medium text-primary">
+              <Rotate3d className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              {item.modelHint ?? t("Expanda para girar o modelo em 3D.", "Expand to rotate the model in 3D.")}
+            </p>
+          )}
+        </div>
+        {children}
+      </div>
+    </article>
+  );
+}
+
+/** modelo 3D na seção, sem zoom (para não prender a rolagem), com o botão de ampliar */
+function Model({ url, label, onExpand }: { url: string; label: string; onExpand: (url: string) => void }) {
+  const t = useT();
+  return (
+    <div className="group/media relative aspect-video min-w-0 overflow-hidden rounded-lg border border-border bg-surface">
+      <ModelViewer url={url} enableZoom={false} />
+      <button
+        type="button"
+        onClick={() => onExpand(url)}
+        aria-label={`${t("Ampliar modelo 3D", "Enlarge 3D model")}: ${label}`}
+        className="absolute right-2.5 top-2.5 z-20 inline-flex h-8 w-8 items-center justify-center rounded-md bg-background/90 text-foreground shadow-soft-sm transition-colors hover:text-primary"
+      >
+        <Maximize2 className="h-4 w-4" aria-hidden />
+      </button>
     </div>
   );
-};
+}
 
 /**
- * Cartão do repositório da fase: onde o código está sendo escrito, em aberto.
+ * Cartão do repositório: onde o código está sendo escrito, em aberto.
  * O cartão inteiro leva ao repositório (link esticado sobre ele); o download
  * da última versão é um segundo link, por cima, para não aninhar <a> em <a>.
  */
@@ -432,9 +301,7 @@ const RepositoryCard = ({ repo }: { repo: NonNullable<TimelineItem["repository"]
           </span>
           <div className="min-w-0">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">{t("Repositório no GitHub", "GitHub repository")}</p>
-            <p className="font-mono text-sm font-medium text-foreground [overflow-wrap:anywhere] group-hover/repo:text-primary">
-              {repo.name}
-            </p>
+            <p className="font-mono text-sm font-medium text-foreground [overflow-wrap:anywhere] group-hover/repo:text-primary">{repo.name}</p>
           </div>
         </div>
         <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover/repo:text-primary" aria-hidden />
@@ -451,37 +318,6 @@ const RepositoryCard = ({ repo }: { repo: NonNullable<TimelineItem["repository"]
         </div>
         {repo.releaseUrl && <PolpadDownloads compact />}
       </div>
-    </div>
-  );
-};
-
-/** Moldura de mídia com botão de expandir — mesma linguagem em foto e modelo 3D. */
-const MediaFrame = ({
-  ratio,
-  onExpand,
-  children,
-}: {
-  ratio: string;
-  onExpand: () => void;
-  children: React.ReactNode;
-}) => {
-  const t = useT();
-  return (
-    <div
-      className={cn(
-        "group/media relative overflow-hidden rounded-lg border border-border bg-surface shadow-soft-sm",
-        ratio,
-      )}
-    >
-      {children}
-      <button
-        type="button"
-        onClick={onExpand}
-        aria-label={t("Expandir mídia", "Expand media")}
-        className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background/90 text-foreground opacity-0 shadow-soft-sm backdrop-blur-sm transition-opacity hover:bg-background focus-visible:opacity-100 group-hover/media:opacity-100"
-      >
-        <Maximize2 className="h-4 w-4" />
-      </button>
     </div>
   );
 };

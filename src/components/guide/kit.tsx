@@ -1,46 +1,22 @@
 /**
- * Peças dos guias de construção ("Monte o seu"): capítulo, parágrafo, tabela que
- * vira cartão no celular, avisos, código, números grandes, passos e o índice
- * lateral que marca o capítulo da vez. Usadas pelo guia do pêndulo e pelo da CNC.
+ * Peças dos guias de construção ("Monte o seu"): parágrafo, tabela que vira
+ * cartão no celular, avisos, código, números grandes e passos. Usadas pelo
+ * guia do pêndulo e pelo da CNC.
  *
  * Os textos dos guias moram em src/data como strings simples; fmt.tsx entende
- * `código` e **destaque** neles. Rolagem e índice ficam em nav.ts.
+ * `código` e **destaque** neles.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AlertTriangle, Check, Lightbulb } from "lucide-react";
 import { useT } from "@/i18n/react";
 import { cn } from "@/lib/utils";
 import { fmt } from "./fmt";
-import { goTo, LG, useMatch } from "./nav";
 
 export type Row = string[];
-export type ChapterInfo = { id: string; n: string; title: string };
 
 /* ------------------------------------------------------------------ texto */
 
 /* ------------------------------------------------------------------ peças */
-
-/**
- * Capítulo do guia. Longe da tela, o navegador pula o layout dele
- * (content-visibility): os guias têm milhares de elementos, e o primeiro layout
- * no celular caía pela metade. `eager` desliga isso para o capítulo cujo
- * conteúdo sai da própria caixa (um diagrama largo): a contenção o cortaria.
- */
-export function Chapter({ id, n, title, eager, children }: ChapterInfo & { eager?: boolean; children: ReactNode }) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-t`}
-      className={cn("border-t border-border pt-10 first:border-t-0 first:pt-0", !eager && "[contain-intrinsic-size:auto_1600px] [content-visibility:auto]")}
-    >
-      <p className="font-mono text-[12px] text-gold">{n}</p>
-      <h3 id={`${id}-t`} className="font-display mt-1 text-2xl font-medium text-foreground md:text-[28px]">
-        {title}
-      </h3>
-      <div className="mt-6 space-y-6">{children}</div>
-    </section>
-  );
-}
 
 export const P = ({ children, className }: { children: ReactNode; className?: string }) => (
   <p className={cn("max-w-[74ch] text-[15px] leading-relaxed text-muted-foreground", className)}>{fmt(children)}</p>
@@ -171,66 +147,3 @@ export const Bullets = ({ items, icon: Icon = Check }: { items: ReactNode[]; ico
     ))}
   </ul>
 );
-
-/* ------------------------------------------------------------------ índice */
-
-/**
- * O capítulo da vez é o que cruza a linha a um terço da tela. Antes isto media
- * cada capítulo com getBoundingClientRect ao abrir e a cada rolagem: com uma
- * página de ~38 mil px, isso forçava o layout inteiro na hora e custava ~1,5 s
- * de CPU num celular lento. O IntersectionObserver avisa sem forçar nada; no
- * vão entre dois capítulos, fica o anterior.
- */
-function useActiveChapter(ids: string[], on: boolean) {
-  const [active, setActive] = useState(ids[0]);
-  useEffect(() => {
-    if (!on) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-      },
-      { rootMargin: "-33% 0px -66% 0px" },
-    );
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    }
-    return () => io.disconnect();
-  }, [ids, on]);
-  return active;
-}
-
-/** índice parado ao lado no desktop; `ids` precisa ser estável (fora do componente) */
-export function Toc({ chapters, ids, hidden }: { chapters: ChapterInfo[]; ids: string[]; hidden?: boolean }) {
-  const t = useT();
-  const lg = useMatch(LG);
-  const active = useActiveChapter(ids, lg);
-  // a coluna do índice continua no grid; só o conteúdo dele espera o lg
-  if (!lg) return <div aria-hidden className="hidden" />;
-  return (
-    <nav
-      aria-label={t("Capítulos do guia", "Guide chapters")}
-      aria-hidden={hidden || undefined}
-      className={cn("hidden transition-opacity duration-300 lg:block", hidden && "pointer-events-none opacity-0")}
-    >
-      <ol data-guide-toc="" className="sticky top-24 space-y-1 border-l border-border">
-        {chapters.map((c) => (
-          <li key={c.id}>
-            <a
-              href={`#${c.id}`}
-              onClick={(e) => goTo(e, c.id)}
-              aria-current={active === c.id ? "true" : undefined}
-              className={cn(
-                "-ml-px flex gap-3 border-l py-1.5 pl-4 text-[13px] leading-snug transition-colors",
-                active === c.id ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <span className="font-mono text-[11px] text-gold">{c.n}</span>
-              {c.title}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}

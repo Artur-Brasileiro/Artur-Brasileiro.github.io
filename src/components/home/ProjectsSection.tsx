@@ -23,7 +23,7 @@ const toVideo = (p: HomeProject): DemoVideo => ({
   github: p.github,
 });
 
-/** 02 · projetos — o que não é folha 3D, em cards; hardware abre o vídeo. */
+/** 02 · projetos — todos, em cards: os com página própria primeiro; hardware menor abre o vídeo. */
 const ProjectsSection = () => {
   const t = useT();
   const projects = useLocalized(homeProjects);
@@ -33,6 +33,7 @@ const ProjectsSection = () => {
   const playing = videoCode ? projects.find((p) => p.code === videoCode) : undefined;
   const video = playing ? toVideo(playing) : null;
   const rows = projects.filter((p) => filter === "all" || p.kind === filter);
+  const count = (k: Filter) => (k === "all" ? projects.length : projects.filter((p) => p.kind === k).length);
 
   return (
     <section id="projetos" className="py-24">
@@ -40,12 +41,12 @@ const ProjectsSection = () => {
         <div>
           <SectionLabel n="02">{t("projetos", "projects")}</SectionLabel>
           <h2 className="mt-4 font-mono text-[clamp(28px,3.4vw,44px)] font-medium leading-[1.05] tracking-[-0.03em] text-foreground">
-            {t("outras coisas", "other things")}
+            {t("tudo o que", "everything")}
             <br />
-            {t("que eu construí", "I've built")}
+            {t("eu construí", "I've built")}
           </h2>
         </div>
-        <div className="flex gap-2 font-mono" role="group" aria-label={t("Filtrar projetos", "Filter projects")}>
+        <div className="flex flex-wrap gap-2 font-mono" role="group" aria-label={t("Filtrar projetos", "Filter projects")}>
           {filters.map(([k, label]) => (
             <button
               key={k}
@@ -53,11 +54,12 @@ const ProjectsSection = () => {
               aria-pressed={filter === k}
               onClick={() => setFilter(k)}
               className={cn(
-                "rounded-[5px] border px-3 py-1.5 text-[11px] transition-colors",
-                filter === k ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:text-foreground",
+                "inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[12px] transition-colors",
+                filter === k ? "border-foreground bg-foreground text-background" : "border-border text-foreground hover:border-foreground",
               )}
             >
               {t(label)}
+              <span className={cn("tabular-nums", filter === k ? "text-background/70" : "text-muted-foreground")}>{count(k)}</span>
             </button>
           ))}
         </div>

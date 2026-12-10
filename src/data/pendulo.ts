@@ -11,6 +11,41 @@ export const pendulo = {
     "Uma haste de inox de meio metro, em pé sobre um carrinho num trilho linear. Ao ligar, o carro sai do batente balançando a haste até ela subir e depois a segura em pé, corrigindo 200 vezes por segundo. A simulação aqui embaixo roda o mesmo controle do Arduino, com a física da haste medida.",
     "A half-meter stainless steel rod standing upright on a small cart on a linear rail. Once powered on, the cart leaves the end stop swinging the rod until it rises, then holds it upright, correcting 200 times per second. The simulation below runs the same Arduino control code, with the rod's measured physics.",
   ),
+  /** o vídeo do topo (public/projetos/pendulo/midia/), com o som do aparelho, a pedido do Artur */
+  clip: {
+    base: "/projetos/pendulo/midia/equilibrio",
+    webm: true,
+    audio: true,
+    ratio: "9/16",
+    duration: "0:35",
+    title: tr("O aparelho de verdade", "The real rig"),
+    caption: tr(
+      "O trilho, o motor e o encoder de perto; depois a haste sobe, fica em pé e aguenta toques com a mão.",
+      "The rail, the motor and the encoder up close; then the rod swings up, stands upright and takes taps from a hand.",
+    ),
+  },
+  /** o pacote do guia (o mesmo de penduloGuia.ts, aqui para o topo do bloco "Monte o seu" não puxar o guia inteiro) */
+  pacote: {
+    label: tr("Documentação completa · zip", "Full documentation · zip"),
+    detail: tr("570 KB · firmware, scripts, STL, fiação e guias", "570 KB · firmware, scripts, STL, wiring and guides (in Portuguese)"),
+    href: "/projetos/pendulo/arquivos/pendulo-invertido-documentacao.zip",
+  },
+  /** título, linha "o que tem dentro" e meta de cada seção que abre e fecha */
+  secoes: {
+    visao: { title: tr("Visão geral", "Overview"), desc: tr("Do que ele é feito e os números principais, medidos no aparelho.", "What it's made of and the key numbers, measured on the real rig."), meta: tr("ficha técnica", "spec sheet") },
+    simulador: { title: tr("Simulador 3D", "3D simulator"), desc: tr("O modelo do CAD com a física da haste e o controle do Arduino. Empurre a haste ou desligue o controle.", "The CAD model with the rod's physics and the Arduino controller. Push the rod or turn the controller off."), meta: tr("interativo · carrega ao abrir", "interactive · loads on open") },
+    fotos: { title: tr("Na bancada", "On the bench"), desc: tr("O aparelho de verdade: equilibrando, levando um toque na ponta e as peças de perto.", "The real rig: balancing, taking a tap on the tip and the parts up close."), meta: tr("6 fotos", "6 photos") },
+    controle: { title: tr("Como ele pensa", "How it thinks"), desc: tr("Os dois modos do firmware, subida e equilíbrio, e o que impede o carro de bater no fim.", "The firmware's two modes, swing-up and balance, and what keeps the cart from hitting the end."), meta: tr("controle", "control") },
+    processo: { title: tr("Do CAD ao trilho", "From CAD to rail"), desc: tr("Do modelo paramétrico ao Arduino: cada número da simulação veio do aparelho.", "From the parametric model to the Arduino: every number in the simulation came from the rig."), meta: tr("processo", "process") },
+    congresso: { title: tr("No congresso", "At the conference"), desc: tr("A apresentação do artigo no Congresso de Engenharias da UEMG, com o pêndulo equilibrando na sala.", "Presenting the paper at the UEMG Engineering Conference, with the pendulum balancing in the room."), meta: tr("2 fotos · nov 2026", "2 photos · Nov 2026") },
+    licoes: { title: tr("O que aprendi", "What I learned"), desc: tr("Cinco coisas que eu faria de novo no próximo projeto.", "Five things I'd do again on the next project."), meta: tr("lições", "lessons") },
+    material: { title: tr("Material e peças impressas", "Materials and printed parts"), desc: tr("A lista de compras e as nove peças para imprimir, com posição, preenchimento e STL.", "The shopping list and the nine parts to print, with orientation, infill and STL."), meta: tr("lista · STL", "list · STL") },
+    montagem: { title: tr("Montar a mecânica", "Assemble the mechanics"), desc: tr("As medidas de referência e a ordem de montagem de trilho, carro, motor e esticador.", "The reference dimensions and the assembly order for rail, cart, motor and tensioner."), meta: tr("passo a passo", "step by step") },
+    eletronica: { title: tr("Ligar a eletrônica", "Wire the electronics"), desc: tr("Arduino, driver, motor e encoder na protoboard: o desenho da fiação, fio a fio.", "Arduino, driver, motor and encoder on the breadboard: the wiring diagram, wire by wire."), meta: tr("esquema · interativo", "diagram · interactive") },
+    testes: { title: tr("Testar uma coisa de cada vez", "Test one thing at a time"), desc: tr("Os sketches de teste, cada um com o sinal de que deu certo.", "The test sketches, each with the sign that it worked."), meta: tr("sketches", "sketches") },
+    medicoes: { title: tr("Medir a sua haste", "Measure your rod"), desc: tr("Como o balanço da haste vira inércia e atrito, e os scripts que calculam os ganhos.", "How the rod's swing becomes inertia and friction, and the scripts that compute the gains."), meta: tr("medição · Python", "measuring · Python") },
+    ligar: { title: tr("Gravar o controle e ligar", "Flash the controller and power up"), desc: tr("Os passos para ligar, os ajustes do código e o que fazer se a subida ou o equilíbrio falhar.", "The power-up steps, the code settings and what to do if swing-up or balance fails."), meta: tr("firmware · ajustes", "firmware · settings") },
+  },
   specs: [
     { label: tr("Trilho", "Rail"), value: tr("MGN15H · 500 mm · 412 mm de curso", "MGN15H · 500 mm · 412 mm of travel") },
     { label: "Motor", value: tr("NEMA 17 (17HS4401S) · A4988 em 1/4 de passo", "NEMA 17 (17HS4401S) · A4988 in 1/4-step mode") },
@@ -157,6 +192,38 @@ export const pendulo = {
       ),
       ratio: "1/1",
       src: "esticador.webp",
+      single: true,
+    },
+  ],
+};
+
+/** a apresentação do artigo (fotos de 23/11/2026, recortadas sem a data gravada) */
+export const congresso = {
+  texto: tr(
+    "O pêndulo virou artigo, escrito com Gabriel Rezende Pires e Milton Miranda Neto, e eu o apresentei no Congresso de Engenharias da UEMG em 23 de novembro de 2026. Depois dos slides, o aparelho foi para a mesa e equilibrou ali mesmo, na frente da turma.",
+    "The pendulum became a paper, written with Gabriel Rezende Pires and Milton Miranda Neto, and I presented it at the UEMG Engineering Conference on November 23, 2026. After the slides, the rig went on the table and balanced right there, in front of the audience.",
+  ),
+  fotos: [
+    {
+      n: "01",
+      title: tr("A apresentação", "The talk"),
+      caption: tr(
+        "Explicando o controle LQR; no slide, o Atlas, da Boston Dynamics, que usa a mesma ideia.",
+        "Explaining LQR control; on the slide, Boston Dynamics' Atlas, which uses the same idea.",
+      ),
+      ratio: "4/5",
+      src: "congresso-palestra.webp",
+      single: true,
+    },
+    {
+      n: "02",
+      title: tr("Ao vivo na sala", "Live in the room"),
+      caption: tr(
+        "O pêndulo em pé sobre a mesa, com o pessoal filmando.",
+        "The pendulum standing on the table, with people filming it.",
+      ),
+      ratio: "4/5",
+      src: "congresso-demo.webp",
       single: true,
     },
   ],

@@ -60,7 +60,7 @@ export const featuredProjects: FeaturedProject[] = [
       "Macropad open source com display OLED e app para Windows e Linux que troca as funções das teclas conforme o programa em uso.",
       "Open-source macropad with an OLED display and a Windows and Linux app that switches the key functions based on the program in use.",
     ),
-    image: "capa_macropad.jpg",
+    image: "polpad-capa.webp",
     logoCover: false,
     tags: ["C++", "Python", tr("Integração de Hardware", "Hardware Integration")],
     demoLink: "/projeto/macropad",
@@ -305,7 +305,7 @@ export const projectData: {
           "Macropad open source com display integrado e app para Windows e Linux que detecta o programa ativo.",
           "Open-source macropad with a built-in display and a Windows and Linux app that detects the active program.",
         ),
-        image: "capa_macropad.jpg",
+        image: "polpad-capa.webp",
         internalLink: "/projeto/macropad",
         longDescription: tr(
           "Um teclado auxiliar feito do zero, unindo circuito impresso, eletrônica embarcada e software. O app desktop em Python detecta a janela ativa e troca as funções das teclas; placa, case, firmware e app são abertos para qualquer um montar e contribuir.",

@@ -65,9 +65,15 @@ export type HomeProjectData = {
   github?: string;
   /** vídeo de demonstração no YouTube — o card de hardware abre por ele */
   youtubeId?: string;
+  /** página do projeto aqui no site: o card leva a ela */
+  to?: string;
 };
 
-/** Card de projeto da home já no idioma da página (depois de useLocalized). Os projetos com vista explodida não entram: estão nas folhas do hero. */
+/**
+ * Card de projeto da home já no idioma da página (depois de useLocalized).
+ * Os projetos com página própria entram também, e primeiro: quem não percebe
+ * as setas das folhas do hero ainda acha a CNC e o pêndulo aqui.
+ */
 export type HomeProject = Localized<HomeProjectData>;
 
 const featured = (id: string) => {
@@ -91,15 +97,36 @@ const software = (code: string, id: string): HomeProjectData => {
   };
 };
 
+/** projeto do catálogo que tem página própria; `image` troca a do catálogo por uma foto deitada (16:10) */
+const casePage = (code: string, kind: "SW" | "HW", id: number, image: string): HomeProjectData => {
+  const all = [...projectData.hardware.projects, ...projectData.programacao.subsections.flatMap((s) => s.projects)];
+  const p = all.find((x) => x.id === id);
+  if (!p?.internalLink) throw new Error(`projeto sem página própria: ${id}`);
+  return {
+    code,
+    name: p.name,
+    kind,
+    summary: p.description,
+    stack: p.tags ?? [],
+    image,
+    to: p.internalLink,
+  };
+};
+
 export const homeProjects: HomeProjectData[] = [
-  software("SW-01", "viewcongresso"),
-  software("SW-02", "atlas-fluency"),
-  // o hardware com página própria (o macropad) é folha do hero, não card
+  // os projetos com página própria vêm primeiro, com fotos reais
+  casePage("HW-01", "HW", 16, "projetos/cnc/card.webp"),
+  casePage("HW-02", "HW", 17, "projetos/pendulo/card.webp"),
+  casePage("HW-03", "HW", 14, "polpad-capa.webp"),
+  { ...casePage("SW-01", "SW", 18, "projetos/plotter-studio/desenho-800.webp"), stack: ["TypeScript", "Vite", "G-code", "GRBL"] },
+  software("SW-02", "viewcongresso"),
+  software("SW-03", "atlas-fluency"),
+  // e o hardware menor, que abre pelo vídeo
   ...projectData.hardware.projects
     .filter((p) => !p.internalLink)
     .map(
       (p, i): HomeProjectData => ({
-        code: `HW-${String(i + 1).padStart(2, "0")}`,
+        code: `HW-${String(i + 4).padStart(2, "0")}`,
         name: p.name,
         kind: "HW",
         summary: p.longDescription ?? p.description,
